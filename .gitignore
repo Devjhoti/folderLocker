@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+*.egg
+
+# Virtual environment
+venv/
+.env/
+
+# PyInstaller build artifacts
+dist/
+build/
+*.spec
+FolderLocker.exe
+
+# Project specific (generated at runtime)
+locker_data.enc
+locker_salt.salt
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
