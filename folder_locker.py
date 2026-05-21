@@ -729,11 +729,27 @@ class FolderLockerApp:
             messagebox.showerror("Error", "Folder not found on disk.")
             return
 
+        was_perm_locked = folder.get("perm_locked", False)
+
+        if was_perm_locked:
+            if not is_admin():
+                messagebox.showerror("Error",
+                    "Cannot toggle: folder has 'Deny access' enabled.\n"
+                    "Restart the app as Admin to modify this folder.")
+                return
+            if not restore_folder_access(path):
+                messagebox.showerror("Error", "Failed to temporarily restore folder access.")
+                return
+
         currently_hidden = folder.get("hidden", False)
         new_state = not currently_hidden
 
         if set_hidden_attributes(path, new_state):
             folder["hidden"] = new_state
+
+            if was_perm_locked:
+                deny_folder_access(path)
+
             if save_db(self.master_pw, self.db_data):
                 self._refresh_list()
                 status = "hidden" if new_state else "visible"
@@ -741,6 +757,8 @@ class FolderLockerApp:
             else:
                 messagebox.showerror("Error", "Failed to save database.")
         else:
+            if was_perm_locked:
+                deny_folder_access(path)
             messagebox.showerror("Error", "Failed to change folder attributes.")
 
     # ─── Change Master Password ──────────────────────────────────────────────
